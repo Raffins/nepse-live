@@ -1,98 +1,173 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#1c2660">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2660'/%3E%3Ccircle cx='22' cy='10' r='4' fill='%23f5b02e'/%3E%3Cpath d='M3 27 13 10l6 9 3-4 7 12z' fill='%23fff'/%3E%3C/svg%3E">
 <title>NEPSE live</title>
 <style>
-:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--ink:#1b2420;--mute:#5a6660;--line:#d9ded9;--accent:#0b5d57;--on:#fff;--good:#17663a;--warn:#7a4d00;--warnbg:#fbeccb;--bad:#a12622;--badbg:#fae1de}
-@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b2220;--ink:#e8edea;--mute:#a3afa9;--line:#35403b;--accent:#6cc9bf;--on:#0c1b19;--good:#8bd9a5;--warn:#f0c674;--warnbg:#3d3015;--bad:#ffa49c;--badbg:#472220}}
+/* night #131a40, ridge #10163a, sky #4a66b3, marigold #f5b02e, snow #f4f7fc, ink #18214d */
+:root{color-scheme:light dark;--bg:#f4f7fc;--panel:#fff;--ink:#18214d;--mute:#55608a;--line:#d5deee;--accent:#2f4aa3;--on:#fff;--up:#14694a;--upbg:#dcf1e7;--down:#ad2038;--downbg:#fbe3e6;--wait:#7a4b00;--waitbg:#fdefcf;--ridge:#10163a}
+@media(prefers-color-scheme:dark){:root{--bg:#10163a;--panel:#1a2250;--ink:#edf1fc;--mute:#aab6dc;--line:#323d75;--accent:#a9bdf7;--on:#131a40;--up:#84dcb4;--upbg:#173f43;--down:#ff9fac;--downbg:#4b2147;--wait:#f8c866;--waitbg:#453a3c}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
-main,.bar{max-width:1080px;margin:auto;padding:0 1rem}main{padding-bottom:3rem}
-header{background:var(--card);border-bottom:1px solid var(--line)}.bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding-block:.8rem}
-h1{font-size:1.35rem;margin:0 auto 0 0}h2{font-size:1.25rem;margin:1.8rem 0 .6rem}h3{font-size:1.05rem;margin:0 0 .4rem}p{margin:.4rem 0}
-button,input,a.btn{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:.5rem .9rem;text-decoration:none;display:inline-block}
-button{cursor:pointer}.primary,a.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.small{color:var(--mute);font-size:.9rem}.up{color:var(--good)}.down{color:var(--bad)}
-.note{border-radius:8px;padding:.7rem 1rem;margin:1rem 0;background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--badbg);color:var(--bad)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1rem}.stats b{display:block;font-size:1.5rem;line-height:1.3}
-form label{display:grid;gap:.2rem;margin:.7rem 0}form input{width:100%}
-.scroll{overflow:auto;max-height:65vh;background:var(--card);border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:.45rem .7rem;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--card)}th button,td button{border:0;background:none;padding:.15rem 0;font-weight:600}td button{color:var(--accent);text-decoration:underline}
-.tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}.tools input{flex:1 1 12rem}.tools button[aria-pressed=true]{background:var(--accent);color:var(--on)}
-.plot{position:relative;height:220px;margin:1rem 4.2rem 1.6rem 0;touch-action:pan-y}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.plot polyline{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
-.gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.gl span{position:absolute;left:100%;top:-.7rem;padding-left:.5rem;font-size:.8rem;color:var(--mute)}
-.tx{position:absolute;top:100%;margin-top:.3rem;font-size:.8rem;color:var(--mute);transform:translateX(-50%)}
-.cross{position:absolute;top:0;bottom:0;border-left:1px dashed var(--mute);pointer-events:none}.dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--card);pointer-events:none}
-.tip{position:absolute;top:-.4rem;padding:.25rem .6rem;font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:6px;white-space:nowrap;pointer-events:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Avenir Next","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:0 clamp(1rem,4vw,2rem)}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}h2{font-size:1.6rem;font-weight:650;letter-spacing:-.01em}h3{font-size:1.1rem;font-weight:650}p{margin:.35rem 0;text-wrap:pretty}
+.lead{color:var(--mute);max-width:68ch;margin:.4rem 0 1.3rem}.small{font-size:.9rem;color:var(--mute)}.up{color:var(--up)}.down{color:var(--down)}
+button,input,a.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.55rem 1rem}
+button{cursor:pointer}a.btn{display:inline-block;text-decoration:none}.main,a.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:650}
+:focus-visible{outline:3px solid #f5b02e;outline-offset:2px}
+section{padding:2.6rem 0 0}
+
+/* the day as a mountain */
+#sky{color:#fff;background:linear-gradient(#131a40,#2a3775);overflow:hidden}#sky.day{background:linear-gradient(#1f2f78,#4a66b3)}
+.bar{display:flex;gap:.6rem;align-items:center;padding-top:1rem}.bar strong{margin-right:auto;font-size:1.1rem}
+#sky button{background:#ffffff1f;border-color:#ffffff40;padding:.4rem .8rem}#sky button:hover{background:#ffffff33}
+#say{padding:1.8rem 0 .4rem}#say h1{font-size:clamp(1.7rem,4.6vw,2.7rem);font-weight:650;letter-spacing:-.02em;max-width:24ch}#say p{font-size:1.08rem;max-width:62ch;margin-top:.7rem;color:#eaf0ff}
+.plot{position:relative;touch-action:pan-y;outline-offset:-3px}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.plot polyline{fill:none;stroke:currentColor;stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--grid,var(--line))}.gl span{position:absolute;right:0;bottom:1px;font-size:.8rem;font-variant-numeric:tabular-nums;color:var(--tick,var(--mute))}
+.tx{position:absolute;top:100%;padding-top:.35rem;font-size:.82rem;color:var(--tick,var(--mute));transform:translateX(-50%);white-space:nowrap}
+.cross{position:absolute;top:0;bottom:0;border-left:1px solid currentColor;opacity:.55;pointer-events:none}.dot{position:absolute;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:currentColor;border:2px solid var(--ring,var(--panel));pointer-events:none}
+.tip{position:absolute;top:0;padding:.25rem .65rem;font-size:.88rem;font-weight:600;border-radius:6px;background:var(--ink);color:var(--bg);white-space:nowrap;pointer-events:none}
+#peak{position:relative}#peak .plot{height:300px;--grid:#ffffff2b;--tick:#dfe7ff;--ring:#10163a}#peak .plot svg{color:#fff}#peak .plot polygon{fill:var(--ridge)}#peak .tip{background:#fff;color:#18214d}
+#peak .foot{background:#10163a;height:2.6rem;margin:0 -100vw}#peak .tx{z-index:1}
+.sun{position:absolute;width:58px;height:58px;margin:-29px;border-radius:50%;background:#f5b02e;box-shadow:0 0 0 14px #f5b02e24,0 0 0 32px #f5b02e14}
+.art{display:block;width:100vw;margin-left:calc(50% - 50vw);height:230px}
+@media(prefers-reduced-motion:no-preference){.rise .sun{animation:sun 1.1s cubic-bezier(.2,.7,.2,1)}.rise .plot>svg{animation:draw 1.1s cubic-bezier(.4,0,.2,1)}@keyframes sun{from{top:92%}}@keyframes draw{from{clip-path:inset(-20% 100% 0 0)}to{clip-path:inset(-20% 0 0 0)}}}
+@media(max-width:600px){#peak .plot{height:220px}.art{height:160px}}
+
+/* rising against falling */
+.breadth{display:flex;gap:2px;height:16px;margin:.9rem 0 .5rem}.breadth i{border-radius:3px;min-width:3px}.breadth .u{background:var(--up)}.breadth .n{background:var(--line)}.breadth .d{background:var(--down)}
+.keys{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem}.keys b{font-size:1.25rem}
+
+/* status: a real sequence, so it reads as one */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 1.6rem}
+.steps li{position:relative;padding-top:2.7rem}.steps li::before{content:"";position:absolute;top:.95rem;left:2.4rem;right:-1.2rem;border-top:2px solid var(--line)}.steps li:last-child::before{display:none}
+.mark{position:absolute;top:0;left:0;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-weight:700}.ok{color:var(--up);background:var(--upbg)}.bad{color:var(--down);background:var(--downbg)}.wait{color:var(--wait);background:var(--waitbg)}
+.steps b{display:block}.steps .state{font-weight:600;margin:0}
+@media(max-width:800px){.steps{grid-template-columns:minmax(0,1fr);gap:1.4rem}.steps li{padding:0 0 0 3rem}.steps li::before{top:2.4rem;bottom:-1rem;left:.95rem;right:auto;border-top:0;border-left:2px solid var(--line)}}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1.6rem 2.4rem}
+.purse{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem}.purse .sum{font-size:2.1rem;font-weight:650;letter-spacing:-.02em;line-height:1.2;margin:.6rem 0 .1rem}
+.held{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);padding:.6rem 0 0;margin-top:.7rem}
+.list{list-style:none;margin:.7rem 0 0;padding:0}.list li{border-top:1px solid var(--line)}.list button{display:grid;grid-template-columns:1fr auto auto;gap:0 1rem;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:.6rem .2rem}.list button:hover{background:var(--panel)}.list span{font-variant-numeric:tabular-nums}.list .why{grid-column:1/-1;font-size:.88rem;color:var(--mute)}.list .why.flag{color:var(--wait)}
+.move{position:relative}.move::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:currentColor;border-radius:2px;opacity:.8}
+.prog{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:.8rem 0 .4rem}.prog i{display:block;height:100%;background:var(--accent)}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.8rem}.tools input{flex:1 1 13rem}.tools button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.scroll{overflow:auto;max-height:70vh;background:var(--panel);border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;font-size:.96rem}th,td{padding:.55rem .9rem;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--panel)}th button,td button{border:0;background:none;padding:.1rem 0;font-weight:650}td button{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+details{border-top:1px solid var(--line);padding:.8rem 0}details:last-child{border-bottom:1px solid var(--line)}summary{cursor:pointer;font-weight:650}details p{max-width:70ch}
+.note{border-radius:10px;padding:.8rem 1.1rem;margin-top:1.4rem;background:var(--downbg);color:var(--down)}
+form{max-width:34rem}form label{display:grid;gap:.3rem;margin:1rem 0;font-weight:600}form label.tick{display:flex;gap:.6rem;align-items:center;font-weight:400}
+footer{margin:2.6rem 0 2rem;color:var(--mute);font-size:.9rem}
+dialog{width:min(680px,94vw);border:1px solid var(--line);border-radius:16px;padding:1.4rem;background:var(--panel);color:var(--ink)}dialog::backdrop{background:#0b1030b3}dialog .plot{height:200px;margin:1rem 0 2.2rem;color:var(--accent)}dialog .head{display:flex;justify-content:space-between;gap:1rem;align-items:start}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.8rem;margin:1rem 0}.facts b{display:block;font-size:1.15rem}
 </style></head><body>
-<header><div class="bar"><h1>NEPSE live</h1><span id="when" class="small" role="status"></span><button id="refresh" hidden>Refresh</button><button id="forget" hidden>Sign out</button></div></header>
-<main>
-<section id="login" hidden><h2>Connect to your recorder</h2><form id="f" class="card">
-<label>Web app address from Google<input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+<div id="sky"><div class="wrap"><div class="bar"><strong>NEPSE live</strong><button id="refresh" hidden>Refresh</button><button id="forget" hidden>Sign out</button></div>
+<div id="say" role="status"><h1>Your market, at a glance</h1><p>Connect once to see live NEPSE prices, your paper trading picks and whether everything is being recorded.</p></div>
+<div id="peak"></div></div></div>
+<main class="wrap"><div id="msg" role="alert"></div>
+<section id="login" hidden><h2>Connect to your recorder</h2><p class="lead">Both come from your Google Sheet setup. The key stays on this device and is sent only to Google.</p>
+<form id="f"><label>Web app address<input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" required></label>
 <label>View key<input id="key" type="password" autocomplete="off" required></label>
-<label style="display:flex;gap:.5rem;align-items:center"><input id="stay" type="checkbox" style="width:auto"> Remember on this device (not on a shared computer)</label>
-<button class="primary">Connect</button></form></section>
-<div id="msg" role="alert"></div>
-<section id="app" hidden><div id="stats" class="stats"></div>
-<h2 id="ct">NEPSE index</h2><div class="card"><button id="back" hidden>Back to the index</button><div id="chart"></div><details><summary>Show as a table</summary><div id="ctable" class="scroll"></div></details></div>
-<h2>Paper trading <span class="small">pretend money</span></h2><div id="paper"></div>
-<h2>End of day</h2><div class="card"><p id="store"></p><p><a class="btn primary" href="http://127.0.0.1:8765/#store" target="_blank" rel="noopener noreferrer">Store to database</a></p>
-<p class="small">Works only on your laptop. First double-click <strong>Start dashboard</strong> there, then press this and confirm in the window that opens.</p></div>
-<h2>All shares</h2><div class="tools"><input id="q" type="search" placeholder="Find a share" aria-label="Find a share"><button data-g="all" aria-pressed="true">All</button><button data-g="up">Rising</button><button data-g="down">Falling</button><button data-g="mine">Paper picks</button></div><div id="shares" class="scroll"></div>
-<p class="small">Prices come from Sharesansar every 5 minutes and can be late or wrong. This is not advice.</p></section></main>
+<label class="tick"><input id="stay" type="checkbox"> Remember on this device. Leave this off on a shared computer.</label><button class="main">Connect</button></form></section>
+<div id="app" hidden>
+<section id="mood"></section>
+<section><h2>Is everything working?</h2><p class="lead">Prices travel through these four steps every trading day.</p><ol id="steps" class="steps"></ol>
+<p style="margin-top:1.6rem"><a class="btn main" href="http://127.0.0.1:8765/#store" target="_blank" rel="noopener noreferrer">Store to database</a></p>
+<p class="small">Works only on your laptop. Double-click Start dashboard there first, then press Store today's data in the window that opens.</p></section>
+<section id="paper"></section>
+<section id="moves"></section>
+<section><h2>All shares</h2><p class="lead">Change is measured from the previous day's closing price. Press a share to see its day.</p><div class="tools"><input id="q" type="search" placeholder="Find a share" aria-label="Find a share"><button data-g="all" aria-pressed="true">All</button><button data-g="up" aria-pressed="false">Rising</button><button data-g="down" aria-pressed="false">Falling</button><button data-g="mine" aria-pressed="false">Paper picks</button></div><div id="shares" class="scroll" tabindex="0"></div></section>
+<section><h2>What the words mean</h2><div style="margin-top:1rem">
+<details><summary>NEPSE index</summary><p>One number that follows the whole Nepal stock market. If it rises, shares gained value overall, though many can still fall.</p></details>
+<details><summary>Turnover</summary><p>The total rupee value of shares traded today. High turnover means many people are buying and selling.</p></details>
+<details><summary>Paper trading</summary><p>Two accounts with a pretend Rs 20,000 each. They test the method without risking money, and nothing here can place a real order.</p></details>
+<details><summary>Profit growth</summary><p>The company's latest published profit compared with the same quarter a year earlier. Very large growth often comes from a tiny profit last year.</p></details>
+<details><summary>P/E</summary><p>How many rupees you pay for one rupee of yearly profit. A high P/E means the share is expensive for what the company earns.</p></details>
+<details><summary>Accuracy</summary><p>How often the learning model's ten best shares beat the middle share over the next 10 trading days. Guessing scores 50%.</p></details></div></section>
+<footer>Prices come from Sharesansar about every 5 minutes. They can be late or wrong, so check with your broker before acting. This is research, not advice.</footer></div></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=(x,d=1)=>x==null||x===''||isNaN(x)?'–':(+x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),rs=x=>'Rs '+fmt(x,0);
-const pct=x=>x==null||isNaN(x)?'–':`<span class="${x<0?'down':x>0?'up':''}">${x>0?'+':''}${fmt(x,2)}%</span>`;
+const sgn=(x,d=2)=>x==null||isNaN(x)?'–':(x>0?'+':x<0?'−':'')+fmt(Math.abs(x),d)+'%',pct=(x,d)=>`<span class="${x<0?'down':x>0?'up':''}">${sgn(x,d)}</span>`;
 const OK=/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
-let C=null,D=null,timer,group='all',sort=[0,1],focus=null;
+let C=null,D=null,timer,group='all',sort=[0,1],focus=null,first=true;
 const box=()=>{for(const s of[sessionStorage,localStorage])try{const x=JSON.parse(s.getItem('nepse'));if(x&&OK.test(x.url))return x}catch{}return null};
 async function ask(body){let r;try{r=await fetch(C.url,{method:'POST',body:JSON.stringify({...body,key:C.key})})}catch{throw Error('No answer from Google. Check the internet connection and the web app address.')}
  let j;try{j=await r.json()}catch{throw Error('Google sent an unexpected page. In the web app settings, "Who has access" must be "Anyone".')}
  if(j.error)throw Error(j.error);return j}
-function note(t,bad){$('msg').innerHTML=t?`<div class="note ${bad?'bad':''}"><p>${esc(t)}</p></div>`:''}
-async function load(){clearTimeout(timer);$('when').textContent='Loading…';
- try{D=await ask({action:'live'});$('login').hidden=true;$('app').hidden=$('refresh').hidden=$('forget').hidden=false;draw();if(focus)await openShare(focus,true)}
- catch(e){$('when').textContent='';note(e.message,1);if(!D||e.message==='Wrong key.'){$('app').hidden=true;$('login').hidden=false;$('forget').hidden=!C}}
- if(C)timer=setTimeout(load,document.hidden?6e5:12e4)}
-const change=s=>{const p=D.latest[s];return p&&p[4]?100*(p[0]/p[4]-1):null};
-function draw(){const L=D.day.at(-1),day=L&&L[0].slice(0,10),today=D.now.slice(0,10),first=D.day[0];
- $('when').textContent=L?`Last reading ${L[0]}`:'No readings yet';
- const mins=L?(new Date(D.now.replace(' ','T'))-new Date(L[0].replace(' ','T')))/6e4:0;
- note(D.last_error?`The last reading failed: ${D.last_error}`:D.open&&day!==today&&D.now.slice(11)>'11:20'?'No prices for today yet. It may be a market holiday.':D.open&&day===today&&mins>20&&L[0].slice(11)<'15:00'?`These prices are ${Math.round(mins)} minutes old.`:'',D.last_error);
- $('stats').innerHTML=L?[['NEPSE',fmt(L[1],2),D.day.length>1?pct(100*(L[1]/first[1]-1))+' since '+esc(first[0].slice(11)):''],['Rising',fmt(L[3],0),'shares'],['Falling',fmt(L[4],0),'shares'],['Turnover','Rs '+fmt(L[2]/1e7,0),'crore']].map(([a,b,c])=>`<div class="card"><span class="small">${a}</span><b>${b}</b><span class="small">${c}</span></div>`).join(''):'<p>The recorder is ready. Prices appear here when the market opens at 11:00.</p>';
- if(!focus)plot('NEPSE index',D.day.map(r=>[r[0].slice(11),r[1]]),2,day);
- $('store').textContent=D.waiting?`${D.waiting} reading${D.waiting>1?'s':''} waiting to be stored on your laptop.`:'Everything recorded so far is stored on your laptop.';paper();shares()}
-function plot(title,P,d,day){P=P.filter(x=>x[1]!=null);$('ct').innerHTML=`${esc(title)} <span class="small">${esc(day||'')}</span>`;$('back').hidden=!focus;
- $('ctable').innerHTML=`<table><thead><tr><th>Time</th><th>Value</th></tr></thead><tbody>${P.map(x=>`<tr><td>${esc(x[0])}</td><td>${fmt(x[1],d)}</td></tr>`).join('')}</tbody></table>`;
- if(P.length<2){$('chart').innerHTML='<p>The chart appears after two readings.</p>';return}
- const m=t=>+t.slice(0,2)*60+ +t.slice(3,5),a=Math.min(660,m(P[0][0])),b=Math.max(900,m(P.at(-1)[0])),v=P.map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.1||hi*.005;lo-=pad;hi+=pad;
- const X=t=>100*(m(t)-a)/(b-a),Y=y=>100*(hi-y)/(hi-lo);
- $('chart').innerHTML=`<div class="plot" tabindex="0" role="img" aria-label="${esc(title)}, ${fmt(v[0],d)} at ${esc(P[0][0])} to ${fmt(v.at(-1),d)} at ${esc(P.at(-1)[0])}. Use the arrow keys for each reading.">${[.1,.5,.9].map(k=>`<div class="gl" style="top:${k*100}%"><span>${fmt(hi-k*(hi-lo),d)}</span></div>`).join('')}${['11:00','12:00','13:00','14:00','15:00'].map(t=>`<span class="tx" style="left:${X(t)}%">${t}</span>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P.map(x=>X(x[0])+','+Y(x[1])).join(' ')}"/></svg><div class="cross"></div><div class="dot"></div><div class="tip"></div></div>`;
- const el=$('chart').firstChild,[cr,dot,tip]=['.cross','.dot','.tip'].map(s=>el.querySelector(s));let at=P.length-1;
- const go=i=>{at=Math.max(0,Math.min(P.length-1,i));const x=X(P[at][0]);cr.style.left=dot.style.left=x+'%';dot.style.top=Y(P[at][1])+'%';tip.textContent=`${P[at][0]}  ${fmt(P[at][1],d)}`;tip.style.left=x>50?'auto':`calc(${x}% + .6rem)`;tip.style.right=x>50?`calc(${100-x}% + .6rem)`:'auto'};
- el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),x=100*(e.clientX-r.left)/r.width;let k=0;P.forEach((p,i)=>{if(Math.abs(X(p[0])-x)<Math.abs(X(P[k][0])-x))k=i});go(k)};
- el.onpointerleave=()=>go(P.length-1);el.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();go(at+s)}};go(at)}
-const PK=()=>D.picks||{},mine=()=>new Set([...(PK().main_top||[]),...(PK().safe_top||[]),...(PK().learn_top||[]),...['main','safe'].flatMap(k=>((PK()[k]||{}).holdings||[]).map(h=>h.symbol))]);
-const chip=s=>`<button data-s="${esc(s)}" style="padding:.2rem .6rem;margin:.15rem">${esc(s)} ${pct(change(s))}</button>`;
-function acct(t,a){let v=a.value;const H=a.holdings.map(h=>{const p=D.latest[h.symbol],now=p?p[0]:h.close;v+=h.units*(now-h.close);return`<p><strong>${esc(h.symbol)}</strong>: ${esc(h.units)} shares at Rs ${fmt(now)}, ${pct(100*(now/h.price-1))} since bought</p>`});
- return`<div class="card"><h3>${t}</h3><p><b style="font-size:1.4rem">${rs(v)}</b> <span class="small">estimate at the latest price, started with ${rs(PK().start_cash)}</span></p>${H.join('')||'<p>No shares held yet.</p>'}</div>`}
-function paper(){const p=D.picks;$('paper').innerHTML=!p?'<p>Your picks appear here after the first store from your laptop.</p>':`<p class="small">Picks from the ${esc(p.day)} close. Not ready for real money: the method has trailed the NEPSE index.</p><div class="grid">${acct('Main account',p.main)}${acct('With safety checks',p.safe)}</div><div class="card" style="margin-top:1rem">${[['Main top 5',p.main_top],['Top 5 that pass the checks',p.safe_top],['Learning model top 5 (unproven)',p.learn_top]].map(([t,L])=>`<h3>${t}</h3><p>${(L||[]).map(chip).join('')||'None'}</p>`).join('')}</div>`}
+const note=t=>$('msg').innerHTML=t?`<div class="note"><p>${esc(t)}</p></div>`:'';
+async function load(){clearTimeout(timer);$('refresh').textContent='Refreshing…';
+ try{D=await ask({action:'live'});note('');$('login').hidden=true;$('app').hidden=$('refresh').hidden=$('forget').hidden=false;draw();if(focus&&$('dlg').open)await openShare(focus,true)}
+ catch(e){note(e.message==='Wrong key.'?'That key was not accepted. Copy the View key again from NEPSE, Show my keys, in your Google Sheet.':e.message);if(!D||e.message==='Wrong key.'){$('app').hidden=true;$('login').hidden=false;$('forget').hidden=!C}}
+ $('refresh').textContent='Refresh';if(C)timer=setTimeout(load,document.hidden?6e5:12e4)}
+
+// ---------- what is going on, in words ----------
+const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),T=s=>new Date(s.slice(0,10)+'T00:00Z'),dayName=s=>T(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+function facts(){const L=D.day.at(-1),day=L&&L[0].slice(0,10),today=D.now.slice(0,10),now=mins(D.now.slice(11)),wd=T(D.now).getUTCDay(),week=wd>0&&wd<6;
+ return{L,day,today,now,week,live:day===today,hours:week&&now>=660&&now<900,late:L?now-mins(L[0].slice(11)):0}}
+function nextOpen(F){let d=T(D.now);if(F.week&&F.now<660)return'today at 11:00';do d=new Date(+d+864e5);while([0,6].includes(d.getUTCDay()));return d.toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'})+' at 11:00'}
+function mood(L){const t=L[3]+L[4],k=t?L[3]/t:.5;return k>=.65?'Most shares are rising':k>=.55?'Slightly more shares are rising than falling':k>.45?'The market is evenly split':k>.35?'Slightly more shares are falling than rising':'Most shares are falling'}
+function draw(){const F=facts(),{L}=F,a=D.day[0],ch=L&&D.day.length>1?100*(L[1]/a[1]-1):null;
+ $('sky').className=F.hours?'day':'';
+ const waiting=F.hours&&!F.live?(F.now>680?'No prices for today yet':'The market has just opened'):!L?'Ready for the next trading day':null;
+ $('say').innerHTML=waiting&&!F.live?`<h1>${waiting}</h1><p>${F.hours?F.now>680?'It may be a market holiday. If it is not, look at the recording step below.':'The first prices should arrive within 10 minutes.':`Prices will appear here when the market opens, expected ${esc(nextOpen(F))}. This page updates by itself.`}${L?` Below is the last trading day, ${esc(dayName(F.day))}.`:''}</p>`
+ :`<h1>NEPSE ${F.hours?'is at':'closed at'} ${fmt(L[1],2)}${ch==null?'':`, ${Math.abs(ch)<.005?'unchanged':(ch>0?'up ':'down ')+fmt(Math.abs(ch),2)+'%'} since ${esc(a[0].slice(11))}`}</h1><p>${F.live?'':esc(dayName(F.day))+'. '}${mood(L)}: ${L[3]} up and ${L[4]} down. ${F.hours?`Updated ${esc(L[0].slice(11))}, and the market closes at 15:00.`:`The market opens next ${esc(nextOpen(F))}, unless it is a holiday.`}</p>`;
+ const P=D.day.map(r=>[r[0].slice(11),r[1]]).filter(x=>x[1]!=null);
+ if(P.length>1){$('peak').innerHTML=`<div class="${first?'rise':''}" id="pk"></div><div class="foot"></div>`;plot($('pk'),'NEPSE index',P,2,true);first=false}else art();
+ $('mood').innerHTML=L?moodHtml(L,ch):'';$('mood').hidden=!L;steps(F);paper();moves();shares()}
+function art(){$('peak').innerHTML='<svg class="art" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true"><path d="M0 230V160l90-50 70 40 110-90 80 60 60-35 120 85 90-120 95 80 60-40 85 60 70-45 70 40v85z" fill="#3b4b90"/><path d="M0 230v-35l120-55 80 40 130-100 90 80 70-40 130 75 110-90 90 65 80-35 100 60v35z" fill="#10163a"/><path d="M330 80l-42 32 24-4 14 14 16-16 20 10 8-1zM730 105l-37 30 20-3 14 11 14-13 21 7 9-1z" fill="#f4f7fc"/></svg>'}
+function moodHtml(L,ch){const all=Object.keys(D.latest).length,flat=Math.max(0,all-L[3]-L[4]);
+ return`<h2>${mood(L)}</h2><p class="lead">Each part of the bar is a number of shares. It shows whether the move is shared by the whole market or comes from a few big companies.</p>
+ <div class="breadth" role="img" aria-label="${L[3]} rising, ${flat} unchanged, ${L[4]} falling"><i class="u" style="flex:${L[3]}"></i><i class="n" style="flex:${flat}"></i><i class="d" style="flex:${L[4]}"></i></div>
+ <div class="keys"><span><b class="up">▲ ${L[3]}</b> rising</span><span><b>${flat}</b> unchanged</span><span><b class="down">▼ ${L[4]}</b> falling</span><span><b>Rs ${fmt(L[2]/1e7,0)} crore</b> traded${facts().hours&&facts().live?' so far':''}</span></div>
+ ${ch!=null&&((ch>0&&L[3]<L[4]*.8)||(ch<0&&L[4]<L[3]*.8))?`<p>The index and most shares are moving in opposite directions, so a few large companies are driving it.</p>`:''}
+ <details style="margin-top:1.2rem"><summary>Show the index as a table</summary><div class="scroll" style="margin-top:.6rem;max-height:18rem"><table><thead><tr><th>Time</th><th>NEPSE</th><th>Rising</th><th>Falling</th></tr></thead><tbody>${D.day.map(r=>`<tr><td>${esc(r[0].slice(11))}</td><td>${fmt(r[1],2)}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).reverse().join('')}</tbody></table></div></details>`}
+function steps(F){const p=D.picks,n=D.day.length,due=Math.floor((Math.min(F.now,900)-660)/5)+1,S=[];
+ S.push(F.hours&&F.live?['ok','Market','Open',`Trading runs until 15:00.`]:F.hours?['wait','Market','Should be open','No new prices seen yet today.']:['wait','Market','Closed',`Opens ${nextOpen(F)}, unless it is a holiday.`]);
+ S.push(D.last_error?['bad','Google recording','Last try failed',`${D.last_error.replace(/\.$/,'')}. It tries again every 5 minutes in market hours.`]
+  :F.hours&&F.live&&F.late>20?['bad','Google recording',`${F.late} minutes behind`,'Sharesansar may be slow. Press Refresh in a few minutes.']
+  :F.hours&&!F.live?[F.now>680?'bad':'wait','Google recording','Waiting for prices',F.now>680?'Fine on a holiday. Otherwise check Executions in Apps Script.':'The first reading is due by 11:10.']
+  :F.live?['ok','Google recording',F.hours?'On time':'Finished for today',`${n} reading${n>1?'s':''} saved today${F.hours?`, about ${due} expected by now`:''}.`]
+  :['ok','Google recording','Ready',F.L?`Last saved ${F.L[0]}.`:'Nothing to save yet.']);
+ S.push(D.waiting?['wait','Laptop database',`${D.waiting} reading${D.waiting>1?'s':''} to store`,'Press Store today\'s data this evening. Google keeps them until then.']:['ok','Laptop database',D.stored_to?'Up to date':'Nothing to store yet',D.stored_to?`Stored up to ${D.stored_to}.`:'Readings will wait here for your laptop.']);
+ S.push(p?['ok','Picks',`From the ${T(p.day).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})} close`,'New picks arrive each time the laptop stores a day.']:['wait','Picks','Not sent yet','They arrive after the first store from your laptop.']);
+ $('steps').innerHTML=S.map(([k,t,s,d])=>`<li><span class="mark ${k}" aria-hidden="true">${{ok:'✓',wait:'…',bad:'!'}[k]}</span><b>${t}</b><p class="state">${esc(s)}</p><p class="small">${esc(d)}</p></li>`).join('')}
+
+// ---------- charts ----------
+function plot(el,title,P,d,ridge){const a=Math.min(660,mins(P[0][0])),b=Math.max(900,mins(P.at(-1)[0])),v=P.map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);const s=hi-lo||hi*.004;hi+=s*(ridge?.45:.15);lo-=s*(ridge?.6:.15);
+ const X=t=>100*(mins(t)-a)/(b-a),Y=y=>100*(hi-y)/(hi-lo),last=X(P.at(-1)[0]),pts=P.map(x=>X(x[0])+','+Y(x[1])).join(' ');
+ el.innerHTML=`<div class="plot" tabindex="0" role="img" aria-label="${esc(title)}: ${fmt(v[0],d)} at ${esc(P[0][0])}, ${fmt(v.at(-1),d)} at ${esc(P.at(-1)[0])}. Arrow keys move through the readings.">${ridge?`<div class="sun" style="left:${last}%;top:${46-30*Math.sin(Math.PI*last/100)}%"></div>`:''}${[.2,.5,.8].map(k=>`<div class="gl" style="top:${k*100}%"></div>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ridge?`<polygon points="${X(P[0][0])},100 ${pts} ${last},100"/>`:''}<polyline points="${pts}"/></svg>${[.2,.5,.8].map(k=>`<div class="gl" style="top:${k*100}%;border-color:transparent"><span>${fmt(hi-k*(hi-lo),d)}</span></div>`).join('')}${['11:00','12:00','13:00','14:00','15:00'].map((t,i)=>`<span class="tx" style="left:${X(t)}%${i===0?';transform:none':i===4?';transform:translateX(-100%)':''}">${t}</span>`).join('')}<div class="cross"></div><div class="dot"></div><div class="tip"></div></div>`;
+ const box=el.firstChild,[cr,dot,tip]=['.cross','.dot','.tip'].map(q=>box.querySelector(q));let at=P.length-1;
+ const go=i=>{at=Math.max(0,Math.min(P.length-1,i));const x=X(P[at][0]);cr.style.left=dot.style.left=x+'%';dot.style.top=Y(P[at][1])+'%';tip.textContent=`${P[at][0]}   ${fmt(P[at][1],d)}`;tip.style.left=x>50?'auto':`calc(${x}% + .6rem)`;tip.style.right=x>50?`calc(${100-x}% + .6rem)`:'auto'};
+ box.onpointermove=box.onpointerdown=e=>{const r=box.getBoundingClientRect(),x=100*(e.clientX-r.left)/r.width;let k=0;P.forEach((p,i)=>{if(Math.abs(X(p[0])-x)<Math.abs(X(P[k][0])-x))k=i});go(k)};
+ box.onpointerleave=()=>go(P.length-1);box.onkeydown=e=>{const m={ArrowLeft:-1,ArrowRight:1}[e.key];if(m){e.preventDefault();go(at+m)}};go(at)}
+
+// ---------- picks ----------
+const PK=()=>D.picks||{},change=s=>{const p=D.latest[s];return p&&p[4]?100*(p[0]/p[4]-1):null};
+const mine=()=>new Set([...(PK().main_top||[]),...(PK().safe_top||[]),...(PK().learn_top||[]),...['main','safe'].flatMap(k=>((PK()[k]||{}).holdings||[]).map(h=>h.symbol))]);
+function why(s){const i=(PK().info||{})[s];if(!i)return'';const g=i.growth==null?'':`Profit ${i.growth<0?'down':'up'} ${fmt(Math.abs(i.growth),0)}%`,pe=i.pe?`P/E ${fmt(i.pe,0)}`:'';return`<span class="why ${i.problem||i.pe>40?'flag':''}">${esc([g,pe].filter(Boolean).join(', '))}${i.problem?`. ${esc(i.problem)}`:i.pe>40?'. Expensive, so take extra care':''}</span>`}
+const row=(s,w)=>{const p=D.latest[s],c=change(s);return`<li><button data-s="${esc(s)}"><b>${esc(s)}</b><span>${p?fmt(p[0]):'no price yet'}</span><span class="${w?'move ':''}${c<0?'down':c>0?'up':''}" ${w?`style="--w:${w}%"`:''}>${p?sgn(c):''}</span>${w?'':why(s)}</button></li>`};
+const list=(t,d,L)=>`<div><h3>${t}</h3><p class="small">${d}</p><ol class="list">${(L||[]).map(s=>row(s)).join('')||'<li><p>None today.</p></li>'}</ol></div>`;
+function purse(t,d,a){let v=a.value;const start=PK().start_cash,H=a.holdings.map(h=>{const p=D.latest[h.symbol],now=p?p[0]:h.close;v+=h.units*(now-h.close);return`<div class="held"><span><b>${esc(h.symbol)}</b><br><span class="small">${esc(h.units)} shares, bought at ${fmt(h.price)}</span></span><span style="text-align:right">${fmt(now)}<br>${pct(100*(now/h.price-1))}</span></div>`}),g=v-start;
+ return`<div class="purse"><h3>${t}</h3><p class="small">${d}</p><p class="sum">${rs(v)}</p><p>${Math.abs(g)<.5?`Started with ${rs(start)}`:`<span class="${g<0?'down':'up'}">${g<0?'▼':'▲'} ${rs(Math.abs(g))}</span> ${g<0?'below':'above'} the ${rs(start)} start`}</p>${a.index?`<p class="small">The same money in the NEPSE index: ${rs(a.index)} at the last store.</p>`:''}${H.join('')||'<p class="held">No shares yet. The first pretend purchase comes on the next trading day.</p>'}</div>`}
+function paper(){const p=D.picks,o=$('paper');if(!p){o.innerHTML='<h2>Paper trading</h2><p class="lead">Your picks and pretend accounts appear here after the first store from your laptop.</p>';return}
+ const l=p.learn;o.innerHTML=`<h2>Paper trading</h2><p class="lead">Pretend money that tests the method safely. Values are estimates at the latest price, before selling fees. <strong>Not ready for real money:</strong> the method trailed the NEPSE index in 2018-2021 and again in 2025-2026.</p>
+ <div class="two">${purse('Main account','Buys the two companies whose profit grew most and holds them about 3 months.',p.main)}${purse('With safety checks','The same, but skips loss-making companies, growth above 400%, and a P/E above 40 unless profit grew over 40%.',p.safe)}</div>
+ <div class="two" style="margin-top:2rem">${list('Fastest profit growth','The main account picks from the top of this list.',p.main_top)}${list('Fastest growth that passes the checks','The second account picks from this list.',p.safe_top)}${list('Learning model','Its best guesses for the next 10 trading days. An experiment.',p.learn_top)}</div>
+ ${l?`<div style="margin-top:2rem;max-width:44rem"><h3>Has the learning model proved itself? ${l.passed?'It passed its test':'Not yet'}</h3><div class="prog" role="img" aria-label="${esc(l.days)} of ${esc(l.need)} days judged"><i style="width:${Math.min(100,100*l.days/l.need)}%"></i></div><p>${esc(l.days)} of ${esc(l.need)} days judged${l.accuracy==null?'. The first result comes about 11 trading days after a prediction.':`, with ${fmt(l.accuracy,0)}% accuracy. Guessing scores 50%.`}</p></div>`:''}`}
+function moves(){const A=Object.keys(D.latest).map(s=>[s,change(s)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]),o=$('moves');o.hidden=!A.length;if(!A.length)return;const u=A.filter(x=>x[1]>0).slice(0,5),d=A.filter(x=>x[1]<0).slice(-5).reverse(),m=Math.max(...[...u,...d].map(x=>Math.abs(x[1])),.01),col=(t,L)=>`<div><h3>${t}</h3><ol class="list">${L.map(x=>row(x[0],100*Math.abs(x[1])/m)).join('')||'<li><p>None.</p></li>'}</ol></div>`;
+ o.innerHTML=`<h2>Biggest moves</h2><p class="lead">A big move is not a reason to buy or sell. It can reverse just as fast.</p><div class="two">${col('Rising most',u)}${col('Falling most',d)}</div>`}
 function shares(){const q=$('q').value.trim().toUpperCase(),M=mine(),L=Object.entries(D.latest).map(([s,p])=>[s,p[0],change(s),p[1],p[2],p[3]]).filter(r=>r[0].includes(q)&&(group==='all'||(group==='up'&&r[2]>0)||(group==='down'&&r[2]<0)||(group==='mine'&&M.has(r[0]))));
  const[i,dir]=sort;L.sort((a,b)=>dir*(i?(a[i]??-1e9)-(b[i]??-1e9):a[0].localeCompare(b[0])));
- $('shares').innerHTML=`<table><thead><tr>${['Share','Price','Change','High','Low','Volume'].map((h,k)=>`<th aria-sort="${k===i?dir>0?'ascending':'descending':'none'}"><button data-k="${k}">${h}${k===i?dir>0?' ▲':' ▼':''}</button></th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr><td><button data-s="${esc(r[0])}">${esc(r[0])}</button></td><td>${fmt(r[1])}</td><td>${pct(r[2])}</td><td>${fmt(r[3])}</td><td>${fmt(r[4])}</td><td>${fmt(r[5],0)}</td></tr>`).join('')||'<tr><td colspan="6">No shares match.</td></tr>'}</tbody></table>`}
-async function openShare(s,quiet){focus=s;if(!quiet){$('ct').scrollIntoView({behavior:'smooth'});$('ct').textContent=s+', loading…'}try{const r=await ask({action:'share',symbol:s});if(focus===s)plot(s,r.prices,1,r.day)}catch(e){note(e.message,1)}}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.s)openShare(d.s);else if(d.k){const k=+d.k;sort=[k,sort[0]===k?-sort[1]:k?-1:1];shares()}else if(d.g){group=d.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));shares()}});
-$('back').onclick=()=>{focus=null;draw()};$('q').oninput=shares;$('refresh').onclick=load;
+ $('shares').innerHTML=Object.keys(D.latest).length?`<table><thead><tr>${['Share','Price','Change','High','Low','Volume'].map((h,k)=>`<th aria-sort="${k===i?dir>0?'ascending':'descending':'none'}"><button data-k="${k}">${h}${k===i?dir>0?' ▲':' ▼':''}</button></th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr><td><button data-s="${esc(r[0])}">${esc(r[0])}</button></td><td>${fmt(r[1])}</td><td>${pct(r[2])}</td><td>${fmt(r[3])}</td><td>${fmt(r[4])}</td><td>${fmt(r[5],0)}</td></tr>`).join('')||'<tr><td colspan="6">No shares match.</td></tr>'}</tbody></table>`:'<p style="padding:1rem">Shares appear here after the first reading.</p>'}
+async function openShare(s,quiet){focus=s;const g=$('dlg'),p=D.latest[s],c=change(s),k=p&&p[1]>p[2]?(p[0]-p[2])/(p[1]-p[2]):null;
+ if(!quiet||!g.open){g.innerHTML=`<div class="head"><div><h2 id="dt">${esc(s)}</h2><p>${p?`Rs ${fmt(p[0])}, ${pct(c)} from the previous close`:'No price recorded yet.'}</p></div><button data-close>Close</button></div>${p?`<p>${k==null?'The price has not moved today.':k>.8?"It is trading near today's high.":k<.2?"It is trading near today's low.":"It is trading in the middle of today's range."}</p>`:''}<div id="sc"><p class="small">Loading its day…</p></div>${p?`<div class="facts"><span class="small">High<b>${fmt(p[1])}</b></span><span class="small">Low<b>${fmt(p[2])}</b></span><span class="small">Previous close<b>${fmt(p[4])}</b></span><span class="small">Shares traded<b>${fmt(p[3],0)}</b></span></div>`:''}${why(s)?`<p>${why(s)}</p>`:''}`;if(!g.open)g.showModal()}
+ try{const r=await ask({action:'share',symbol:s});if(focus===s){if(r.prices.length>1)plot($('sc'),s,r.prices,1);else $('sc').innerHTML='<p class="small">The chart appears after two readings.</p>'}}catch(e){if(focus===s)$('sc').innerHTML=`<p class="down">${esc(e.message)}</p>`}}
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('close'in d)$('dlg').close();else if(d.s)openShare(d.s);else if(d.k){const k=+d.k;sort=[k,sort[0]===k?-sort[1]:k?-1:1];shares()}else if(d.g){group=d.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));shares()}});
+$('dlg').onclose=()=>focus=null;$('q').oninput=shares;$('refresh').onclick=load;
 $('forget').onclick=()=>{sessionStorage.removeItem('nepse');localStorage.removeItem('nepse');location.reload()};
-$('f').onsubmit=e=>{e.preventDefault();const url=$('url').value.trim(),key=$('key').value.trim();if(!OK.test(url)){note('That is not a web app address. It starts with https://script.google.com/macros/s/ and ends with /exec.',1);return}
+$('f').onsubmit=e=>{e.preventDefault();const url=$('url').value.trim(),key=$('key').value.trim();if(!OK.test(url)){note('That is not a web app address. It starts with https://script.google.com/macros/s/ and ends with /exec.');return}
  C={url,key};localStorage.removeItem('nepse');($('stay').checked?localStorage:sessionStorage).setItem('nepse',JSON.stringify(C));load()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C&&D)load()});
-C=box();if(C)load();else $('login').hidden=false;
+art();C=box();if(C)load();else $('login').hidden=false;
 </script></body></html>
