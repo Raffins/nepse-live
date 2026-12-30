@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<title>NEPSE live</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--ink:#1b2420;--mute:#5a6660;--line:#d9ded9;--accent:#0b5d57;--on:#fff;--good:#17663a;--warn:#7a4d00;--warnbg:#fbeccb;--bad:#a12622;--badbg:#fae1de}
+@media(prefers-color-scheme:dark){:root{--bg:#121715;--card:#1b2220;--ink:#e8edea;--mute:#a3afa9;--line:#35403b;--accent:#6cc9bf;--on:#0c1b19;--good:#8bd9a5;--warn:#f0c674;--warnbg:#3d3015;--bad:#ffa49c;--badbg:#472220}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main,.bar{max-width:1080px;margin:auto;padding:0 1rem}main{padding-bottom:3rem}
+header{background:var(--card);border-bottom:1px solid var(--line)}.bar{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding-block:.8rem}
+h1{font-size:1.35rem;margin:0 auto 0 0}h2{font-size:1.25rem;margin:1.8rem 0 .6rem}h3{font-size:1.05rem;margin:0 0 .4rem}p{margin:.4rem 0}
+button,input,a.btn{font:inherit;color:inherit;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:.5rem .9rem;text-decoration:none;display:inline-block}
+button{cursor:pointer}.primary,a.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.small{color:var(--mute);font-size:.9rem}.up{color:var(--good)}.down{color:var(--bad)}
+.note{border-radius:8px;padding:.7rem 1rem;margin:1rem 0;background:var(--warnbg);color:var(--warn)}.note.bad{background:var(--badbg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1rem;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1rem}.stats b{display:block;font-size:1.5rem;line-height:1.3}
+form label{display:grid;gap:.2rem;margin:.7rem 0}form input{width:100%}
+.scroll{overflow:auto;max-height:65vh;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{padding:.45rem .7rem;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:var(--card)}th button,td button{border:0;background:none;padding:.15rem 0;font-weight:600}td button{color:var(--accent);text-decoration:underline}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}.tools input{flex:1 1 12rem}.tools button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.plot{position:relative;height:220px;margin:1rem 4.2rem 1.6rem 0;touch-action:pan-y}.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.plot polyline{fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.gl span{position:absolute;left:100%;top:-.7rem;padding-left:.5rem;font-size:.8rem;color:var(--mute)}
+.tx{position:absolute;top:100%;margin-top:.3rem;font-size:.8rem;color:var(--mute);transform:translateX(-50%)}
+.cross{position:absolute;top:0;bottom:0;border-left:1px dashed var(--mute);pointer-events:none}.dot{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--card);pointer-events:none}
+.tip{position:absolute;top:-.4rem;padding:.25rem .6rem;font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:6px;white-space:nowrap;pointer-events:none}
+</style></head><body>
+<header><div class="bar"><h1>NEPSE live</h1><span id="when" class="small" role="status"></span><button id="refresh" hidden>Refresh</button><button id="forget" hidden>Sign out</button></div></header>
+<main>
+<section id="login" hidden><h2>Connect to your recorder</h2><form id="f" class="card">
+<label>Web app address from Google<input id="url" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+<label>View key<input id="key" type="password" autocomplete="off" required></label>
+<label style="display:flex;gap:.5rem;align-items:center"><input id="stay" type="checkbox" style="width:auto"> Remember on this device (not on a shared computer)</label>
+<button class="primary">Connect</button></form></section>
+<div id="msg" role="alert"></div>
+<section id="app" hidden><div id="stats" class="stats"></div>
+<h2 id="ct">NEPSE index</h2><div class="card"><button id="back" hidden>Back to the index</button><div id="chart"></div><details><summary>Show as a table</summary><div id="ctable" class="scroll"></div></details></div>
+<h2>Paper trading <span class="small">pretend money</span></h2><div id="paper"></div>
+<h2>End of day</h2><div class="card"><p id="store"></p><p><a class="btn primary" href="http://127.0.0.1:8765/#store" target="_blank" rel="noopener noreferrer">Store to database</a></p>
+<p class="small">Works only on your laptop. First double-click <strong>Start dashboard</strong> there, then press this and confirm in the window that opens.</p></div>
+<h2>All shares</h2><div class="tools"><input id="q" type="search" placeholder="Find a share" aria-label="Find a share"><button data-g="all" aria-pressed="true">All</button><button data-g="up">Rising</button><button data-g="down">Falling</button><button data-g="mine">Paper picks</button></div><div id="shares" class="scroll"></div>
+<p class="small">Prices come from Sharesansar every 5 minutes and can be late or wrong. This is not advice.</p></section></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=(x,d=1)=>x==null||x===''||isNaN(x)?'–':(+x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}),rs=x=>'Rs '+fmt(x,0);
+const pct=x=>x==null||isNaN(x)?'–':`<span class="${x<0?'down':x>0?'up':''}">${x>0?'+':''}${fmt(x,2)}%</span>`;
+const OK=/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/;
+let C=null,D=null,timer,group='all',sort=[0,1],focus=null;
+const box=()=>{for(const s of[sessionStorage,localStorage])try{const x=JSON.parse(s.getItem('nepse'));if(x&&OK.test(x.url))return x}catch{}return null};
+async function ask(body){let r;try{r=await fetch(C.url,{method:'POST',body:JSON.stringify({...body,key:C.key})})}catch{throw Error('No answer from Google. Check the internet connection and the web app address.')}
+ let j;try{j=await r.json()}catch{throw Error('Google sent an unexpected page. In the web app settings, "Who has access" must be "Anyone".')}
+ if(j.error)throw Error(j.error);return j}
+function note(t,bad){$('msg').innerHTML=t?`<div class="note ${bad?'bad':''}"><p>${esc(t)}</p></div>`:''}
+async function load(){clearTimeout(timer);$('when').textContent='Loading…';
+ try{D=await ask({action:'live'});$('login').hidden=true;$('app').hidden=$('refresh').hidden=$('forget').hidden=false;draw();if(focus)await openShare(focus,true)}
+ catch(e){$('when').textContent='';note(e.message,1);if(!D||e.message==='Wrong key.'){$('app').hidden=true;$('login').hidden=false;$('forget').hidden=!C}}
+ if(C)timer=setTimeout(load,document.hidden?6e5:12e4)}
+const change=s=>{const p=D.latest[s];return p&&p[4]?100*(p[0]/p[4]-1):null};
+function draw(){const L=D.day.at(-1),day=L&&L[0].slice(0,10),today=D.now.slice(0,10),first=D.day[0];
+ $('when').textContent=L?`Last reading ${L[0]}`:'No readings yet';
+ const mins=L?(new Date(D.now.replace(' ','T'))-new Date(L[0].replace(' ','T')))/6e4:0;
+ note(D.last_error?`The last reading failed: ${D.last_error}`:D.open&&day!==today&&D.now.slice(11)>'11:20'?'No prices for today yet. It may be a market holiday.':D.open&&day===today&&mins>20&&L[0].slice(11)<'15:00'?`These prices are ${Math.round(mins)} minutes old.`:'',D.last_error);
+ $('stats').innerHTML=L?[['NEPSE',fmt(L[1],2),D.day.length>1?pct(100*(L[1]/first[1]-1))+' since '+esc(first[0].slice(11)):''],['Rising',fmt(L[3],0),'shares'],['Falling',fmt(L[4],0),'shares'],['Turnover','Rs '+fmt(L[2]/1e7,0),'crore']].map(([a,b,c])=>`<div class="card"><span class="small">${a}</span><b>${b}</b><span class="small">${c}</span></div>`).join(''):'<p>The recorder is ready. Prices appear here when the market opens at 11:00.</p>';
+ if(!focus)plot('NEPSE index',D.day.map(r=>[r[0].slice(11),r[1]]),2,day);
+ $('store').textContent=D.waiting?`${D.waiting} reading${D.waiting>1?'s':''} waiting to be stored on your laptop.`:'Everything recorded so far is stored on your laptop.';paper();shares()}
+function plot(title,P,d,day){P=P.filter(x=>x[1]!=null);$('ct').innerHTML=`${esc(title)} <span class="small">${esc(day||'')}</span>`;$('back').hidden=!focus;
+ $('ctable').innerHTML=`<table><thead><tr><th>Time</th><th>Value</th></tr></thead><tbody>${P.map(x=>`<tr><td>${esc(x[0])}</td><td>${fmt(x[1],d)}</td></tr>`).join('')}</tbody></table>`;
+ if(P.length<2){$('chart').innerHTML='<p>The chart appears after two readings.</p>';return}
+ const m=t=>+t.slice(0,2)*60+ +t.slice(3,5),a=Math.min(660,m(P[0][0])),b=Math.max(900,m(P.at(-1)[0])),v=P.map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.1||hi*.005;lo-=pad;hi+=pad;
+ const X=t=>100*(m(t)-a)/(b-a),Y=y=>100*(hi-y)/(hi-lo);
+ $('chart').innerHTML=`<div class="plot" tabindex="0" role="img" aria-label="${esc(title)}, ${fmt(v[0],d)} at ${esc(P[0][0])} to ${fmt(v.at(-1),d)} at ${esc(P.at(-1)[0])}. Use the arrow keys for each reading.">${[.1,.5,.9].map(k=>`<div class="gl" style="top:${k*100}%"><span>${fmt(hi-k*(hi-lo),d)}</span></div>`).join('')}${['11:00','12:00','13:00','14:00','15:00'].map(t=>`<span class="tx" style="left:${X(t)}%">${t}</span>`).join('')}<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${P.map(x=>X(x[0])+','+Y(x[1])).join(' ')}"/></svg><div class="cross"></div><div class="dot"></div><div class="tip"></div></div>`;
+ const el=$('chart').firstChild,[cr,dot,tip]=['.cross','.dot','.tip'].map(s=>el.querySelector(s));let at=P.length-1;
+ const go=i=>{at=Math.max(0,Math.min(P.length-1,i));const x=X(P[at][0]);cr.style.left=dot.style.left=x+'%';dot.style.top=Y(P[at][1])+'%';tip.textContent=`${P[at][0]}  ${fmt(P[at][1],d)}`;tip.style.left=x>50?'auto':`calc(${x}% + .6rem)`;tip.style.right=x>50?`calc(${100-x}% + .6rem)`:'auto'};
+ el.onpointermove=el.onpointerdown=e=>{const r=el.getBoundingClientRect(),x=100*(e.clientX-r.left)/r.width;let k=0;P.forEach((p,i)=>{if(Math.abs(X(p[0])-x)<Math.abs(X(P[k][0])-x))k=i});go(k)};
+ el.onpointerleave=()=>go(P.length-1);el.onkeydown=e=>{const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(s){e.preventDefault();go(at+s)}};go(at)}
+const PK=()=>D.picks||{},mine=()=>new Set([...(PK().main_top||[]),...(PK().safe_top||[]),...(PK().learn_top||[]),...['main','safe'].flatMap(k=>((PK()[k]||{}).holdings||[]).map(h=>h.symbol))]);
+const chip=s=>`<button data-s="${esc(s)}" style="padding:.2rem .6rem;margin:.15rem">${esc(s)} ${pct(change(s))}</button>`;
+function acct(t,a){let v=a.value;const H=a.holdings.map(h=>{const p=D.latest[h.symbol],now=p?p[0]:h.close;v+=h.units*(now-h.close);return`<p><strong>${esc(h.symbol)}</strong>: ${esc(h.units)} shares at Rs ${fmt(now)}, ${pct(100*(now/h.price-1))} since bought</p>`});
+ return`<div class="card"><h3>${t}</h3><p><b style="font-size:1.4rem">${rs(v)}</b> <span class="small">estimate at the latest price, started with ${rs(PK().start_cash)}</span></p>${H.join('')||'<p>No shares held yet.</p>'}</div>`}
+function paper(){const p=D.picks;$('paper').innerHTML=!p?'<p>Your picks appear here after the first store from your laptop.</p>':`<p class="small">Picks from the ${esc(p.day)} close. Not ready for real money: the method has trailed the NEPSE index.</p><div class="grid">${acct('Main account',p.main)}${acct('With safety checks',p.safe)}</div><div class="card" style="margin-top:1rem">${[['Main top 5',p.main_top],['Top 5 that pass the checks',p.safe_top],['Learning model top 5 (unproven)',p.learn_top]].map(([t,L])=>`<h3>${t}</h3><p>${(L||[]).map(chip).join('')||'None'}</p>`).join('')}</div>`}
+function shares(){const q=$('q').value.trim().toUpperCase(),M=mine(),L=Object.entries(D.latest).map(([s,p])=>[s,p[0],change(s),p[1],p[2],p[3]]).filter(r=>r[0].includes(q)&&(group==='all'||(group==='up'&&r[2]>0)||(group==='down'&&r[2]<0)||(group==='mine'&&M.has(r[0]))));
+ const[i,dir]=sort;L.sort((a,b)=>dir*(i?(a[i]??-1e9)-(b[i]??-1e9):a[0].localeCompare(b[0])));
+ $('shares').innerHTML=`<table><thead><tr>${['Share','Price','Change','High','Low','Volume'].map((h,k)=>`<th aria-sort="${k===i?dir>0?'ascending':'descending':'none'}"><button data-k="${k}">${h}${k===i?dir>0?' ▲':' ▼':''}</button></th>`).join('')}</tr></thead><tbody>${L.map(r=>`<tr><td><button data-s="${esc(r[0])}">${esc(r[0])}</button></td><td>${fmt(r[1])}</td><td>${pct(r[2])}</td><td>${fmt(r[3])}</td><td>${fmt(r[4])}</td><td>${fmt(r[5],0)}</td></tr>`).join('')||'<tr><td colspan="6">No shares match.</td></tr>'}</tbody></table>`}
+async function openShare(s,quiet){focus=s;if(!quiet){$('ct').scrollIntoView({behavior:'smooth'});$('ct').textContent=s+', loading…'}try{const r=await ask({action:'share',symbol:s});if(focus===s)plot(s,r.prices,1,r.day)}catch(e){note(e.message,1)}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.s)openShare(d.s);else if(d.k){const k=+d.k;sort=[k,sort[0]===k?-sort[1]:k?-1:1];shares()}else if(d.g){group=d.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));shares()}});
+$('back').onclick=()=>{focus=null;draw()};$('q').oninput=shares;$('refresh').onclick=load;
+$('forget').onclick=()=>{sessionStorage.removeItem('nepse');localStorage.removeItem('nepse');location.reload()};
+$('f').onsubmit=e=>{e.preventDefault();const url=$('url').value.trim(),key=$('key').value.trim();if(!OK.test(url)){note('That is not a web app address. It starts with https://script.google.com/macros/s/ and ends with /exec.',1);return}
+ C={url,key};localStorage.removeItem('nepse');($('stay').checked?localStorage:sessionStorage).setItem('nepse',JSON.stringify(C));load()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C&&D)load()});
+C=box();if(C)load();else $('login').hidden=false;
+</script></body></html>
